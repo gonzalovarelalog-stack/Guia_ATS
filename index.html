@@ -426,7 +426,7 @@ function pintarInicio() {
 }
 $('#btnNuevo').onclick = async () => {
   if (S && S.pasos && S.pasos.some(p => p.rev) && !(await dialogo('Tienes un ATS a medias. Si empiezas uno nuevo, ese se borra. ¿Empezar uno nuevo?', false, 'Empezar nuevo'))) return;
-  S = nuevoATS(); guardar(); ir(perfil.area && perfil.puesto ? 'p2' : 'p1');
+  S = nuevoATS(); guardar(); ir('p1');
 };
 $('#btnSeguir').onclick = () => ir(S.pantalla || 'p1');
 
