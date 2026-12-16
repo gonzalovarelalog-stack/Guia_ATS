@@ -1,5 +1,5 @@
 // Funcionamiento sin internet. Al publicar cambios, sube el número de VERSION.
-const VERSION = 'guia-ats-v7';
+const VERSION = 'guia-ats-v8';
 const ARCHIVOS = ['./', 'index.html', 'miper.js', 'datos.js', 'datos.json', 'biblioteca.js', 'xlsx.full.min.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(ARCHIVOS))); self.skipWaiting(); });
 self.addEventListener('activate', e => {

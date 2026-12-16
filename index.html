@@ -23,6 +23,7 @@ button,input,select,textarea{font:inherit;font-size:17px;color:inherit}
 .top .barra1{display:flex;align-items:center;gap:10px;padding:10px 14px;max-width:900px;margin:0 auto}
 .top h1{font-size:18px;margin:0;flex:1;font-weight:700}
 .top .casa{background:rgba(255,255,255,.15);border:0;color:#fff;border-radius:8px;padding:8px 12px;min-height:44px;cursor:pointer;font-size:15px}
+.top .inst{background:var(--naranjo);font-weight:700}
 .progreso{height:6px;background:rgba(255,255,255,.2)}
 .progreso i{display:block;height:100%;background:var(--naranjo);transition:width .25s}
 main{max-width:900px;margin:0 auto;padding:16px 14px 120px}
@@ -171,7 +172,7 @@ table.mat select{width:100%;padding:8px;border:1px solid #cfc6b4;border-radius:6
 </head>
 <body>
 <div class="top">
-  <div class="barra1"><h1>Guía ATS</h1><button class="casa" id="btnCasa" hidden>⌂ Inicio</button></div>
+  <div class="barra1"><h1>Guía ATS</h1><button class="casa" id="btnCasa" hidden>⌂ Inicio</button><button class="casa inst" id="btnInstalar" hidden>⬇ Instalar</button></div>
   <div class="progreso"><i id="prog" style="width:0"></i></div>
 </div>
 
@@ -858,6 +859,19 @@ $('#btnOlvidar').onclick = async () => {
 cargarDatosLocales();
 ir('pInicio');
 descargarMiper(false).then(() => { if ($('#pInicio').classList.contains('act')) pintarInicio(); });
+/* ---------- Botón Instalar (Android / iPhone / iPad) ---------- */
+let pedidoInstalar = null;
+const instalada = () => (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+const esIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+function pintarInstalar() { $('#btnInstalar').hidden = instalada() || !(pedidoInstalar || esIOS); }
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); pedidoInstalar = e; pintarInstalar(); });
+window.addEventListener('appinstalled', () => { pedidoInstalar = null; pintarInstalar(); });
+$('#btnInstalar').onclick = async () => {
+  if (pedidoInstalar) { pedidoInstalar.prompt(); try { await pedidoInstalar.userChoice; } catch (e) {} pedidoInstalar = null; pintarInstalar(); return; }
+  if (esIOS) avisar('Para instalar en iPhone o iPad:\n\n1. Abre esta página en Safari.\n2. Toca el botón Compartir (cuadro con flecha hacia arriba).\n3. Elige "Agregar a pantalla de inicio".\n4. Toca "Agregar".');
+  else avisar('Para instalar: abre el menú ⋮ de Chrome y elige "Instalar app".');
+};
+pintarInstalar();
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 }
 </script>
