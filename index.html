@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guía ATS – Mantención</title>
+<meta name="claude:search" content="Aplicación guiada para llenar el ATS (análisis de trabajo seguro) del Permiso de Trabajo Seguro en mantención industrial. El trabajador elige su cargo y el trabajo a realizar, confirma energías y riesgos, y la app arma un paso a paso con peligros y medidas de control basado en las matrices MIPER, listo para revisar e imprimir. Pantallas simples con botones grandes en gris, naranjo y oliva.">
+<meta name="theme-color" content="#696158">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Guía ATS">
+<style>
+:root{--gris:#696158;--oliva:#BFB800;--olivaosc:#8a8500;--naranjo:#EA7600;--arena:#DFD1A7;--fondo:#f6f3ec;--texto:#2b2723;--rojo:#b3261e;--verde:#2e7d32;--borde:#d9d2c3}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--fondo);color:var(--texto);font-size:17px;line-height:1.45;-webkit-tap-highlight-color:transparent}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+button,input,select,textarea{font:inherit;font-size:17px;color:inherit}
+.top{position:sticky;top:0;z-index:10;background:var(--gris);color:#fff}
+.top .barra1{display:flex;align-items:center;gap:10px;padding:10px 14px;max-width:900px;margin:0 auto}
+.top h1{font-size:18px;margin:0;flex:1;font-weight:700}
+.top .casa{background:rgba(255,255,255,.15);border:0;color:#fff;border-radius:8px;padding:8px 12px;min-height:44px;cursor:pointer;font-size:15px}
+.progreso{height:6px;background:rgba(255,255,255,.2)}
+.progreso i{display:block;height:100%;background:var(--naranjo);transition:width .25s}
+main{max-width:900px;margin:0 auto;padding:16px 14px 120px}
+.pant{display:none}.pant.act{display:block}
+.paso-de{font-size:14px;color:var(--gris);font-weight:600;margin:4px 0 2px}
+h2.preg{font-size:24px;line-height:1.2;margin:0 0 6px}
+.ayuda{color:var(--gris);margin:0 0 16px;font-size:16px}
+/* Botones */
+.btn{border:0;border-radius:12px;padding:14px 18px;min-height:52px;cursor:pointer;font-weight:700;background:var(--naranjo);color:#fff;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-align:center}
+.btn.sec{background:#fff;color:var(--texto);border:2px solid #cfc6b4;font-weight:600}
+.btn.gris{background:var(--gris)}
+.btn.chico{min-height:44px;padding:8px 14px;font-size:15px;border-radius:10px}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.ancho{width:100%}
+.inferior{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--borde);padding:10px 14px calc(10px + env(safe-area-inset-bottom));z-index:9}
+.inferior .in{max-width:900px;margin:0 auto;display:flex;gap:10px}
+.inferior .btn{flex:1}
+.inferior .btn.sec{flex:0 0 34%}
+/* Tarjetas de selección */
+.opciones{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
+.op{background:#fff;border:2px solid var(--borde);border-radius:14px;padding:14px 16px;min-height:64px;display:flex;align-items:center;gap:12px;cursor:pointer;text-align:left;width:100%}
+.op .ico{font-size:28px;width:40px;text-align:center;flex:none}
+.op .tx{flex:1}
+.op .tx small{display:block;color:var(--gris);font-size:14px;margin-top:2px}
+.op.sel{border-color:var(--naranjo);background:#fff4e8;box-shadow:0 0 0 2px var(--naranjo) inset}
+.op.sel::after{content:"✓";font-weight:800;color:var(--naranjo);font-size:22px}
+.lista .op{min-height:58px;padding:12px 14px}
+.buscar{width:100%;padding:14px 16px;border:2px solid #cfc6b4;border-radius:12px;background:#fff;margin-bottom:12px;font-size:18px}
+.buscar:focus,input:focus,select:focus,textarea:focus{outline:3px solid var(--naranjo);outline-offset:1px}
+.grupo{margin:18px 0 8px;font-weight:700;font-size:17px}
+.cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin-bottom:18px}
+.cat{background:#fff;border:2px solid var(--borde);border-radius:14px;padding:14px;min-height:78px;display:flex;align-items:center;gap:12px;cursor:pointer;text-align:left;width:100%}
+.cat .ico{font-size:30px;width:42px;text-align:center;flex:none}
+.cat b{display:block;font-size:17px;line-height:1.25}
+.cat small{color:var(--gris);font-size:14px}
+.cat.sel{border-color:var(--naranjo);background:#fff4e8}
+.lista1{display:flex;flex-direction:column;gap:8px}
+.fila1{background:#fff;border:2px solid var(--borde);border-radius:12px;padding:14px 16px;min-height:56px;text-align:left;cursor:pointer;width:100%;display:flex;align-items:center;gap:10px}
+.fila1::after{content:"›";margin-left:auto;font-size:24px;color:var(--gris)}
+.fila1.sel{border-color:var(--naranjo);background:#fff4e8}
+.fila1.otro{background:transparent;border-style:dashed;color:var(--gris)}
+.buscar.chica{font-size:16px;padding:12px 14px}
+@media (max-width:560px){.cats{grid-template-columns:1fr 1fr}.cat{flex-direction:column;align-items:flex-start;gap:6px;min-height:104px}.cat .ico{width:auto}}
+/* Formularios */
+.campo{display:block;margin-bottom:14px}
+.campo b{display:block;margin-bottom:6px;font-size:16px}
+.campo b em{font-style:normal;color:var(--rojo)}
+.campo input,.campo select,.campo textarea{width:100%;padding:13px 14px;border:2px solid #cfc6b4;border-radius:10px;background:#fff;min-height:52px}
+.dos{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.sino{display:flex;gap:8px}
+.sino button{flex:1;min-height:52px;border-radius:10px;border:2px solid #cfc6b4;background:#fff;font-weight:700;cursor:pointer}
+.sino button.on{background:var(--naranjo);border-color:var(--naranjo);color:#fff}
+/* Interruptores grandes (energías / controles) */
+.toggles{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
+.tg{display:flex;align-items:center;gap:12px;background:#fff;border:2px solid var(--borde);border-radius:14px;padding:12px 14px;cursor:pointer;text-align:left;min-height:64px;width:100%}
+.tg .ico{font-size:26px;width:36px;text-align:center;flex:none}
+.tg .tx{flex:1}
+.tg .tx small{display:block;color:var(--gris);font-size:13.5px}
+.tg .sw{flex:none;width:58px;height:32px;border-radius:16px;background:#cfc6b4;position:relative;transition:background .2s}
+.tg .sw::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;transition:left .2s;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.tg.on{border-color:var(--naranjo);background:#fff4e8}
+.tg.on .sw{background:var(--naranjo)}
+.tg.on .sw::after{left:29px}
+.sug{display:inline-block;font-size:12px;font-weight:700;background:var(--oliva);color:#fff;border-radius:8px;padding:1px 7px;margin-left:4px;vertical-align:middle}
+.aviso{background:#fff;border-left:5px solid var(--oliva);border-radius:8px;padding:12px 14px;margin:0 0 16px;font-size:16px}
+.aviso.rojo{border-left-color:var(--rojo)}
+.aviso.nar{border-left-color:var(--naranjo)}
+/* Paso a paso */
+.contador{position:sticky;top:64px;z-index:5;background:var(--fondo);padding:8px 0 10px}
+.barraRev{height:12px;border-radius:6px;background:#e4ddce;overflow:hidden}
+.barraRev i{display:block;height:100%;background:var(--verde);transition:width .2s}
+.contador p{margin:6px 0 0;font-weight:700;font-size:16px}
+.ps{background:#fff;border:2px solid var(--borde);border-radius:14px;margin-bottom:12px;overflow:hidden}
+.ps.ok{border-color:var(--verde)}
+.ps .cab{display:flex;align-items:center;gap:10px;padding:10px 14px;background:#faf8f3;flex-wrap:wrap}
+.ps .num{width:34px;height:34px;border-radius:50%;background:var(--gris);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;flex:none}
+.ps.ok .num{background:var(--verde)}
+.ps .cab .q{flex:1;font-weight:700;font-size:17px;line-height:1.3;min-width:180px}
+.niv{font-size:12px;font-weight:700;border-radius:8px;padding:2px 8px;white-space:nowrap}
+.n-Foco{background:#7a1b12;color:#fff}.n-Intolerable{background:#000;color:#fff}.n-Significativo{background:#f0b400;color:#3a2a00}.n-Tolerable{background:#d8ecd8;color:#1f4d1f}
+.ps .det{padding:4px 14px 12px}
+.ps .det p{margin:8px 0 0}
+.ps .det .et{display:inline-block;font-size:13px;font-weight:700;border-radius:6px;padding:1px 8px;margin-right:6px;color:#fff}
+.et.pel{background:var(--olivaosc)}.et.med{background:#3d8f7d}
+.ps .acc{display:flex;gap:8px;padding:0 14px 14px;flex-wrap:wrap}
+.ps .acc .btn{flex:1;min-width:120px}
+.btnRev{background:#fff;color:var(--verde);border:2px solid var(--verde)}
+.ps.ok .btnRev{background:var(--verde);color:#fff}
+.ps textarea{width:100%;border:2px solid #cfc6b4;border-radius:10px;padding:10px;min-height:70px;resize:vertical;overflow:hidden;background:#fff}
+.ps .ed label{display:block;font-weight:700;font-size:14px;margin:10px 0 4px}
+.oblig{font-size:12px;font-weight:700;background:var(--gris);color:#fff;border-radius:8px;padding:2px 8px}
+/* Revisión */
+.chk{list-style:none;padding:0;margin:0}
+.chk li{background:#fff;border-radius:10px;padding:12px 14px;margin-bottom:8px;display:flex;gap:10px;align-items:flex-start;border:2px solid var(--borde)}
+.chk li .i{font-size:20px;line-height:1.2;flex:none}
+.chk li.err{border-color:#e7b4b0}.chk li.adv{border-color:#ecd58f}.chk li.ok{border-color:#b9dcb9}
+.chk li .t{flex:1}
+.chk li .btn{flex:none}
+/* Inicio */
+.hero{text-align:center;padding:24px 8px 8px}
+.hero .logo{width:84px;height:84px;border-radius:20px;margin:0 auto 12px;display:block}
+.hero h2{font-size:26px;margin:0 0 6px}
+.hero p{color:var(--gris);margin:0 0 22px}
+.inicio{display:grid;gap:12px;max-width:520px;margin:0 auto}
+.inicio .btn{min-height:68px;font-size:19px}
+.pie{text-align:center;margin-top:34px;font-size:14px;color:var(--gris)}
+.pie button{background:none;border:0;color:var(--gris);text-decoration:underline;cursor:pointer;font-size:14px;padding:12px}
+/* Supervisor */
+table.mat{width:100%;border-collapse:collapse;background:#fff;border-radius:10px;overflow:hidden;font-size:15px}
+table.mat td,table.mat th{border-bottom:1px solid var(--borde);padding:8px;text-align:left}
+table.mat select{width:100%;padding:8px;border:1px solid #cfc6b4;border-radius:6px;font-size:15px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
+.modal.act{display:flex}
+.modal .ven{background:#fff;border-radius:16px;max-width:480px;width:100%;padding:20px}
+.modal p{margin:0 0 14px;white-space:pre-line;font-size:17px}
+.modal textarea{width:100%;border:2px solid #cfc6b4;border-radius:10px;padding:10px;min-height:80px;margin-bottom:14px}
+.modal .fila{display:flex;gap:10px}.modal .fila .btn{flex:1}
+@media (max-width:560px){
+  h2.preg{font-size:21px}
+  .dos{grid-template-columns:1fr}
+  .opciones,.toggles{grid-template-columns:1fr}
+  .contador{top:62px}
+}
+#impresion{display:none}
+@media print{
+  @page{size:letter;margin:10mm}
+  body{background:#fff;font-size:10.5pt}
+  .top,main,.inferior,.modal{display:none!important}
+  #impresion{display:block}
+  .hoja{page-break-after:always}.hoja:last-child{page-break-after:auto}
+  .ph{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #696158;padding-bottom:4px;margin-bottom:6px}
+  .ph .t{font-size:14pt;font-weight:700;color:#696158}
+  .ph .fo{font-size:9pt;color:#696158;text-align:right}
+  .pb{border:1.5px solid #696158;margin-bottom:6px}
+  .pb h3{margin:0;background:#696158;color:#fff;font-size:10pt;padding:3px 6px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .pb .c{padding:4px 6px}
+  .pt{width:100%;border-collapse:collapse}
+  .pt tr{page-break-inside:avoid}
+  .pt td,.pt th{border:1px solid #9b9183;padding:3px 5px;vertical-align:top;font-size:9.5pt}
+  .pt th{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .box{display:inline-block;width:11px;height:11px;border:1px solid #333;margin:0 3px -1px 6px;text-align:center;line-height:10px;font-size:9pt;font-weight:700}
+  .naranjo{background:#EA7600;color:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .pie2{font-size:8pt;color:#555;margin-top:6px}
+}
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="barra1"><h1>Guía ATS</h1><button class="casa" id="btnCasa" hidden>⌂ Inicio</button></div>
+  <div class="progreso"><i id="prog" style="width:0"></i></div>
+</div>
+
+<main>
+<!-- ===== INICIO ===== -->
+<section class="pant" id="pInicio">
+  <div class="hero"><img class="logo" src="icon-192.png" alt=""><h2>Guía ATS</h2>
+  <p>Te ayuda a armar el <b>Paso a Paso</b> del PTS<br>con los riesgos de la MIPER.</p></div>
+  <div class="inicio">
+    <button class="btn" id="btnNuevo">＋ Hacer un ATS nuevo</button>
+    <button class="btn sec" id="btnSeguir" hidden>Seguir con el ATS que dejé a medias</button>
+  </div>
+  <div class="aviso rojo" id="sinDatos" hidden style="max-width:520px;margin:18px auto 0"></div>
+  <div class="aviso nar" style="max-width:520px;margin:22px auto 0">El ATS se revisa <b>con todo el equipo</b> antes de empezar el trabajo. La app ayuda, pero no reemplaza la conversación ni las firmas del PTS.</div>
+  <div class="pie" id="pieInfo"></div>
+  <div class="pie" style="margin-top:4px"><button data-ir="pSuper">Soy supervisor</button></div>
+</section>
+
+<!-- ===== 1. QUIÉN ===== -->
+<section class="pant" id="p1">
+  <div class="paso-de">Paso 1 de 6</div>
+  <h2 class="preg">¿Dónde trabajas y cuál es tu cargo?</h2>
+  <p class="ayuda">La app lo recuerda para la próxima vez.</p>
+  <div class="grupo">Área</div>
+  <div class="opciones" id="optArea"></div>
+  <div class="grupo">Cargo</div>
+  <div class="opciones" id="optPuesto"></div>
+</section>
+
+<!-- ===== 2. QUÉ TRABAJO ===== -->
+<section class="pant" id="p2">
+  <div class="paso-de">Paso 2 de 6</div>
+  <h2 class="preg" id="t2">¿Qué tipo de trabajo vas a hacer?</h2>
+  <p class="ayuda" id="perfilTxt"></p>
+  <div id="vistaTipos">
+    <div class="cats" id="optCat"></div>
+    <input type="search" class="buscar chica" id="buscar" placeholder="🔍 O escribe una palabra: motor, sensor…" autocomplete="off">
+    <div class="lista1" id="optBusca"></div>
+  </div>
+  <div id="vistaTareas" hidden>
+    <div class="lista1" id="optTarea"></div>
+  </div>
+</section>
+
+<!-- ===== 3. DATOS ===== -->
+<section class="pant" id="p3">
+  <div class="paso-de">Paso 3 de 6</div>
+  <h2 class="preg">Datos del trabajo</h2>
+  <p class="ayuda" id="resTarea"></p>
+  <label class="campo"><b>¿Qué vas a hacer exactamente?</b><input type="text" id="fActividad"></label>
+  <label class="campo"><b>Equipo o ubicación técnica <em>*</em></b><input type="text" id="fEquipo" placeholder="Ej.: TS03-015-… transportador de salida"></label>
+  <label class="campo"><b>Lugar</b><input type="text" id="fLugar" placeholder="Ej.: nivel 2, lado norte"></label>
+  <div class="dos">
+    <label class="campo"><b>Tu nombre</b><input type="text" id="fEjecutante"></label>
+    <label class="campo"><b>Supervisor</b><input type="text" id="fSupervisor"></label>
+    <label class="campo"><b>Turno</b><select id="fTurno"><option>Día</option><option>Tarde</option><option>Noche</option></select></label>
+    <label class="campo"><b>¿Cuántas personas trabajan?</b><input type="number" id="fPersonas" min="1" inputmode="numeric"></label>
+  </div>
+  <div class="campo"><b>¿Hay que coordinar con otra área?</b>
+    <div class="sino" id="snCoord"><button data-v="SI">Sí</button><button data-v="NO">No</button></div></div>
+  <label class="campo" id="campoCoord" hidden><b>¿Con qué área?</b><input type="text" id="fCoord" placeholder="Ej.: Operación Trozado"></label>
+</section>
+
+<!-- ===== 4. ENERGÍAS Y RIESGOS ===== -->
+<section class="pant" id="p4">
+  <div class="paso-de">Paso 4 de 6</div>
+  <h2 class="preg">Energías y riesgos del trabajo</h2>
+  <div class="aviso">Ya dejamos marcado lo que dice la MIPER <span class="sug">MIPER</span>. Revísalo con tu equipo y <b>toca para marcar o desmarcar</b>.</div>
+  <div class="grupo">¿Qué energías hay en el equipo?</div>
+  <div class="toggles" id="tgEnergias"></div>
+  <div class="grupo">¿Qué tiene este trabajo?</div>
+  <div class="toggles" id="tgControles"></div>
+</section>
+
+<!-- ===== 5. PASO A PASO ===== -->
+<section class="pant" id="p5">
+  <div class="paso-de">Paso 5 de 6</div>
+  <h2 class="preg">Revisen el paso a paso</h2>
+  <p class="ayuda">Lean cada paso <b>en voz alta con el equipo</b>. Si está bien, toquen <b>✓ Revisado</b>. Si algo no calza, toquen <b>Cambiar</b>.</p>
+  <div class="contador"><div class="barraRev"><i id="barRev"></i></div><p id="txtRev"></p></div>
+  <div id="listaPasos"></div>
+  <button class="btn sec ancho" id="btnAgregar">＋ Agregar un paso que falta</button>
+</section>
+
+<!-- ===== 6. LISTO ===== -->
+<section class="pant" id="p6">
+  <div class="paso-de">Paso 6 de 6</div>
+  <h2 class="preg" id="t6">Revisión final</h2>
+  <ul class="chk" id="validacion"></ul>
+  <div style="display:grid;gap:12px;margin-top:18px">
+    <button class="btn" id="btnImprimir">🖨 Imprimir o guardar PDF</button>
+    <button class="btn sec" id="btnTerminar">Terminar y volver al inicio</button>
+  </div>
+  <p class="ayuda" style="margin-top:14px">Lo que se responde en terreno (pregunta 1.3, autorización de la Etapa 2 y firmas) se completa a mano en el PTS.</p>
+</section>
+
+<!-- ===== SUPERVISOR ===== -->
+<section class="pant" id="pSuper">
+  <h2 class="preg">Modo supervisor</h2>
+  <p class="ayuda">Aquí se preparan las MIPER que usará la app. Se genera un archivo <b>datos.json</b> que se sube a GitHub; los teléfonos lo descargan solos.</p>
+  <div class="grupo">1. Cargar las MIPER (Excel)</div>
+  <input type="file" id="archivos" accept=".xlsx,.xlsm,.xls" multiple hidden>
+  <button class="btn sec ancho" id="btnCargar">Elegir archivos Excel…</button>
+  <p class="ayuda" id="estadoCarga" style="margin-top:8px"></p>
+  <table class="mat" id="tablaMat"></table>
+  <div class="grupo">2. Generar</div>
+  <div style="display:grid;gap:10px">
+    <button class="btn" id="btnGenerarDatos">Generar archivo datos.json</button>
+    <button class="btn sec" id="btnUsarAqui">Usar estas MIPER solo en este equipo</button>
+  </div>
+  <p class="ayuda" id="msgSuper" style="margin-top:10px"></p>
+  <div class="aviso" style="margin-top:16px"><b>Después de generar:</b> sube <b>datos.json</b> a GitHub reemplazando el anterior. Los teléfonos que ya tienen la app se actualizan solos la próxima vez que la abran con internet.</div>
+  <div class="grupo">En este equipo</div>
+  <p class="ayuda" id="infoEquipo"></p>
+  <button class="btn sec ancho" id="btnOlvidar">Volver a descargar las MIPER</button>
+</section>
+</main>
+
+<div class="inferior" id="inferior" hidden><div class="in">
+  <button class="btn sec" id="btnAtras">← Atrás</button>
+  <button class="btn" id="btnSig">Siguiente →</button>
+</div></div>
+
+<div class="modal" id="modal"><div class="ven"><p id="mTexto"></p><textarea id="mInput" hidden></textarea>
+<div class="fila"><button class="btn sec" id="mNo">Cancelar</button><button class="btn" id="mSi">Aceptar</button></div></div></div>
+<div id="impresion"></div>
+
+<script src="xlsx.full.min.js"></script>
+<script src="miper.js"></script>
+<script src="datos.js"></script>
+<script src="biblioteca.js"></script>
+<script>
+{
+'use strict';
+const B = window.BIBLIOTECA, M = window.MIPER, D = window.DATOS;
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const K = M.clave;
+const uniq = a => [...new Set(a.filter(Boolean))];
+const NIV = { 'Tolerable': 1, 'Significativo': 2, 'Foco 1': 3, 'Intolerable': 4 };
+
+/* ---------- Almacenamiento ---------- */
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } },
+  del(k) { try { localStorage.removeItem(k); } catch (e) {} }
+};
+let DATA = null;                                  // {creado, matrices:[{nombre,area,filas}]}
+let mem = { paquete: null };                      // respaldo en memoria
+function cargarDatosLocales() {
+  const p = store.get('ats_paquete', null) || mem.paquete;
+  DATA = p ? D.expandir(p) : null;
+}
+let perfil = store.get('ats_perfil', { area: '', puesto: '', ejecutante: '', supervisor: '' });
+const guardarPerfil = () => store.set('ats_perfil', perfil);
+
+/* ---------- Diálogo ---------- */
+function dialogo(texto, conInput, siTxt) {
+  return new Promise(res => {
+    $('#mTexto').textContent = texto; const inp = $('#mInput');
+    inp.hidden = !conInput; inp.value = ''; $('#mSi').textContent = siTxt || 'Aceptar';
+    $('#mNo').hidden = siTxt === 'Entendido';
+    $('#modal').classList.add('act'); if (conInput) inp.focus();
+    const fin = v => { $('#modal').classList.remove('act'); $('#mSi').onclick = $('#mNo').onclick = null; res(v); };
+    $('#mSi').onclick = () => fin(conInput ? inp.value : true);
+    $('#mNo').onclick = () => fin(conInput ? null : false);
+  });
+}
+const avisar = t => dialogo(t, false, 'Entendido');
+
+/* ---------- Estado del ATS ---------- */
+function turnoAhora() { const h = new Date().getHours(); return h >= 8 && h < 16 ? 'Día' : h >= 16 ? 'Tarde' : 'Noche'; }
+const nuevoATS = () => ({
+  tarea: '', plantilla: '', actividad: '', equipo: '', lugar: '', fecha: new Date().toISOString(),
+  turno: turnoAhora(), empresa: 'Maderas Arauco S.A.', personas: 2, coord: '', coordSN: 'NO',
+  energias: {}, controles: {}, sugE: [], sugK: [], pasos: [], eliminados: [], genKey: '', pantalla: 'p1', editando: -1
+});
+let S = store.get('ats_borrador', null);
+const guardar = () => store.set('ats_borrador', S);
+
+/* =========================================================
+   NAVEGACIÓN
+   ========================================================= */
+const ORDEN = ['p1', 'p2', 'p4', 'p5', 'p6'];
+function ir(id) {
+  document.querySelectorAll('.pant').forEach(p => p.classList.toggle('act', p.id === id));
+  const i = ORDEN.indexOf(id);
+  $('#inferior').hidden = i < 0;
+  $('#btnCasa').hidden = !(i >= 0 || id === 'pSuper');
+  $('#prog').style.width = i < 0 ? '0' : ((i + 1) / ORDEN.length * 100) + '%';
+  if (i >= 0 && S) { S.pantalla = id; guardar(); }
+  if (id === 'p2') { catAbierta = ''; $('#buscar').value = ''; }
+  if (i >= 0) document.querySelector('#' + id + ' .paso-de').textContent = `Paso ${i + 1} de ${ORDEN.length}`;
+  ({ pInicio: pintarInicio, p1: pintarP1, p2: pintarP2, p3: pintarP3, p4: pintarP4, p5: pintarP5, p6: pintarP6, pSuper: pintarSuper }[id] || (() => {}))();
+  $('#btnAtras').textContent = i === 0 ? '⌂ Inicio' : '← Atrás';
+  $('#btnSig').hidden = id === 'p6';
+  $('#btnAtras').style.flex = id === 'p6' ? '1' : '';
+  actualizarSig();
+  window.scrollTo(0, 0);
+}
+function actual() { return ORDEN.find(id => document.getElementById(id).classList.contains('act')); }
+$('#btnAtras').onclick = () => { const id = actual(); if (id === 'p2' && catAbierta) { catAbierta = ''; pintarP2(); window.scrollTo(0, 0); return; } const i = ORDEN.indexOf(id); ir(i <= 0 ? 'pInicio' : ORDEN[i - 1]); };
+$('#btnSig').onclick = async () => {
+  const id = actual();
+  if (!puedeSeguir(id)) return;
+  if (id === 'p4') { if (!(await prepararPasos())) return; }
+  ir(ORDEN[ORDEN.indexOf(id) + 1]);
+};
+$('#btnCasa').onclick = () => ir('pInicio');
+document.querySelectorAll('[data-ir]').forEach(b => b.onclick = () => ir(b.dataset.ir));
+
+function puedeSeguir(id) {
+  if (id === 'p1') return !!(perfil.area && perfil.puesto);
+  if (id === 'p2') return !!S.plantilla;
+  return true;
+}
+function actualizarSig() {
+  const id = actual(); if (!id) return;
+  const ok = puedeSeguir(id);
+  $('#btnSig').disabled = !ok;
+  $('#btnSig').hidden = id === 'p6' || (id === 'p2' && !ok);
+  const t = { p1: 'Elige área y cargo', p2: 'Elige un trabajo' };
+  $('#btnSig').textContent = ok ? (id === 'p5' ? 'Terminar revisión →' : 'Siguiente →') : t[id];
+}
+
+/* =========================================================
+   DESCARGA DE LAS MIPER (datos.json)
+   ========================================================= */
+function guardarPaquete(p) { if (!store.set('ats_paquete', p)) mem.paquete = p; else mem.paquete = null; cargarDatosLocales(); }
+async function descargarMiper(forzar) {
+  try {
+    const r = await fetch('datos.json', { cache: 'no-cache' });
+    if (!r.ok) throw new Error();
+    const p = await r.json();
+    if (forzar || !DATA || p.creado !== DATA.creado) { guardarPaquete(p); }
+    return true;
+  } catch (e) { return false; }
+}
+
+/* =========================================================
+   INICIO
+   ========================================================= */
+function pintarInicio() {
+  const hay = S && S.plantilla && S.pasos && S.pasos.length;
+  $('#btnSeguir').hidden = !(S && (S.plantilla || S.tarea));
+  $('#btnSeguir').textContent = hay ? 'Seguir con el ATS que dejé a medias' : 'Seguir con el ATS que estaba haciendo';
+  const f = DATA && DATA.creado ? new Date(DATA.creado).toLocaleDateString('es-CL') : '';
+  $('#pieInfo').textContent = DATA ? `MIPER actualizadas al ${f}` : '';
+  $('#sinDatos').hidden = !!DATA;
+  $('#sinDatos').innerHTML = 'Faltan las MIPER en este teléfono. <b>Conéctate a internet</b> y vuelve a abrir la app (solo la primera vez).';
+  $('#btnNuevo').disabled = !DATA;
+}
+$('#btnNuevo').onclick = async () => {
+  if (S && S.pasos && S.pasos.some(p => p.rev) && !(await dialogo('Tienes un ATS a medias. Si empiezas uno nuevo, ese se borra. ¿Empezar uno nuevo?', false, 'Empezar nuevo'))) return;
+  S = nuevoATS(); guardar(); ir(perfil.area && perfil.puesto ? 'p2' : 'p1');
+};
+$('#btnSeguir').onclick = () => ir(S.pantalla || 'p1');
+
+/* =========================================================
+   DATOS SEGÚN PERFIL
+   ========================================================= */
+function matricesArea() { return DATA ? DATA.matrices.filter(m => m.area === perfil.area || m.area === 'Todas las áreas') : []; }
+function filasPuesto() { return matricesArea().flatMap(m => m.filas).filter(f => f.puesto === perfil.puesto); }
+function filasTarea() { return S.tarea ? filasPuesto().filter(f => f.tarea === S.tarea) : []; }
+
+const ICO_PUESTO = [[/electromec/i, '⚙️'], [/el[eé]ctric/i, '⚡'], [/soldad/i, '🔥'], [/hidr[aá]ul/i, '💧'], [/lubric/i, '🛢️'], [/afilad/i, '🪚'], [/supervisor|jefe|encargad/i, '👷'], [/mec[aá]nic/i, '🔧']];
+const icoPuesto = p => (ICO_PUESTO.find(([r]) => r.test(p)) || [0, '👷'])[1];
+const ordenPuesto = p => /supervisor|jefe|encargad|encgad/i.test(p) ? 2 : 1;
+
+/* ---------- Paso 1 ---------- */
+function pintarP1() {
+  const areas = DATA ? uniq(DATA.matrices.map(m => m.area)).filter(a => a !== 'Todas las áreas').sort() : [];
+  if (areas.length === 1 && !perfil.area) { perfil.area = areas[0]; guardarPerfil(); }
+  $('#optArea').innerHTML = areas.map(a => `<button class="op ${perfil.area === a ? 'sel' : ''}" data-a="${esc(a)}"><span class="ico">🏭</span><span class="tx">${esc(a)}</span></button>`).join('');
+  $('#optArea').querySelectorAll('.op').forEach(b => b.onclick = () => { perfil.area = b.dataset.a; perfil.puesto = ''; guardarPerfil(); pintarP1(); });
+  const puestos = uniq(matricesArea().flatMap(m => m.filas.map(f => f.puesto)))
+    .filter(p => !/^(mantenedor mec|operador m[aá]quinas|encgado)/i.test(p))
+    .sort((a, b) => ordenPuesto(a) - ordenPuesto(b) || a.localeCompare(b, 'es'));
+  $('#optPuesto').innerHTML = perfil.area ? puestos.map(p => `<button class="op ${perfil.puesto === p ? 'sel' : ''}" data-p="${esc(p)}"><span class="ico">${icoPuesto(p)}</span><span class="tx">${esc(p)}</span></button>`).join('')
+    : '<p class="ayuda">Primero elige el área.</p>';
+  $('#optPuesto').querySelectorAll('.op').forEach(b => b.onclick = () => {
+    perfil.puesto = b.dataset.p; guardarPerfil();
+    if (S.tarea && !filasTarea().length) { S.tarea = ''; S.plantilla = ''; guardar(); }
+    pintarP1(); actualizarSig();
+  });
+  actualizarSig();
+}
+
+/* ---------- Paso 2 ---------- */
+function plantillaPara(tarea) {
+  const orden = ['medicion', 'flexible', 'cilindro', 'neumatico', 'soldadura', 'luminaria', 'canalizacion', 'tablero', 'sensor', 'transmision', 'motor', 'rodamiento', 'lubricacion', 'general'];
+  const t = K(tarea);
+  for (const id of orden) { const a = B.ACTIVIDADES.find(x => x.id === id); if (a && a.m.test(t)) return id; }
+  return 'general';
+}
+const plantilla = () => B.ACTIVIDADES.find(a => a.id === S.plantilla) || B.ACTIVIDADES.find(a => a.id === 'general');
+function tareasPerfil() {
+  const f = filasPuesto(); const map = new Map();
+  f.forEach(r => { if (!r.tarea || /^todas las actividades$/i.test(r.tarea.trim())) return;
+    const m = map.get(r.tarea) || { t: r.tarea, n: 0, foco: 0 }; m.n++; if (r.nivel === 'Foco 1') m.foco++; map.set(r.tarea, m); });
+  return [...map.values()].sort((a, b) => a.t.localeCompare(b.t, 'es'));
+}
+const CATS = {
+  motor: ['⚙️', 'Motores'], tablero: ['🗄️', 'Tableros y salas eléctricas'], sensor: ['📡', 'Sensores y señales'],
+  medicion: ['📏', 'Mediciones y termografía'], luminaria: ['💡', 'Iluminación'], canalizacion: ['🔌', 'Cables y escalerillas'],
+  flexible: ['💧', 'Flexibles y fugas hidráulicas'], cilindro: ['🔩', 'Cilindros, bombas y acumuladores'], neumatico: ['💨', 'Neumática'],
+  lubricacion: ['🛢️', 'Lubricación y aceite'], soldadura: ['🔥', 'Soldadura y oxicorte'], transmision: ['⛓️', 'Correas y cadenas'],
+  rodamiento: ['🔧', 'Rodamientos, ejes y reductores'], general: ['🧰', 'Otros trabajos']
+};
+let catAbierta = '';
+function fila(t, sel, extra) { return `<button class="fila1 ${sel ? 'sel' : ''} ${extra || ''}" data-t="${esc(t)}">${esc(t)}</button>`; }
+function pintarP2() {
+  $('#perfilTxt').innerHTML = `${icoPuesto(perfil.puesto)} <b>${esc(perfil.puesto)}</b> · ${esc(perfil.area)} &nbsp;<button class="btn sec chico" id="cambiarPerfil">Cambiar</button>`;
+  $('#cambiarPerfil').onclick = () => ir('p1');
+  const todas = tareasPerfil().map(t => ({ t: t.t, cat: plantillaPara(t.t) }));
+  $('#vistaTipos').hidden = !!catAbierta; $('#vistaTareas').hidden = !catAbierta;
+  if (catAbierta) {
+    const c = CATS[catAbierta];
+    $('#t2').textContent = c[0] + ' ' + c[1];
+    const ts = todas.filter(t => t.cat === catAbierta);
+    $('#optTarea').innerHTML = ts.map(t => fila(t.t, S.tarea === t.t)).join('') +
+      `<button class="fila1 otro" data-otro="1">Otro trabajo de ${esc(c[1].toLowerCase())} (no está en la lista)</button>`;
+    $('#optTarea').querySelectorAll('.fila1').forEach(b => b.onclick = () => {
+      b.dataset.otro ? elegirTrabajo('', catAbierta) : elegirTrabajo(b.dataset.t, catAbierta); ir('p4');
+    });
+    return;
+  }
+  $('#t2').textContent = '¿Qué tipo de trabajo vas a hacer?';
+  const cuenta = {}; todas.forEach(t => cuenta[t.cat] = (cuenta[t.cat] || 0) + 1);
+  const ids = Object.keys(CATS).filter(id => cuenta[id] || id === 'general');
+  $('#optCat').innerHTML = ids.map(id => `<button class="cat ${S.plantilla === id ? 'sel' : ''}" data-c="${id}"><span class="ico">${CATS[id][0]}</span><span><b>${esc(CATS[id][1])}</b>${cuenta[id] ? `<small>${cuenta[id]} trabajo${cuenta[id] > 1 ? 's' : ''}</small>` : ''}</span></button>`).join('');
+  $('#optCat').querySelectorAll('.cat').forEach(b => b.onclick = () => { catAbierta = b.dataset.c; pintarP2(); window.scrollTo(0, 0); });
+  const q = K($('#buscar').value).split(' ').filter(Boolean);
+  $('#optCat').hidden = q.length > 0;
+  const res = q.length ? todas.filter(t => q.every(w => K(t.t).includes(w))) : [];
+  $('#optBusca').innerHTML = q.length ? (res.length ? res.map(t => fila(t.t, S.tarea === t.t)).join('') : '<p class="ayuda">No hay trabajos con esa palabra. Borra la búsqueda y elige un tipo de trabajo.</p>') : '';
+  $('#optBusca').querySelectorAll('.fila1').forEach(b => b.onclick = () => { elegirTrabajo(b.dataset.t, plantillaPara(b.dataset.t)); ir('p4'); });
+}
+$('#buscar').addEventListener('input', pintarP2);
+function elegirTrabajo(tarea, plant) {
+  const cambio = S.tarea !== tarea || S.plantilla !== plant;
+  S.tarea = tarea; S.plantilla = plant;
+  if (cambio) { S.actividad = plantilla().n; aplicarSugerencias(); S.pasos = []; S.genKey = ''; }
+  guardar();
+}
+function aplicarSugerencias() {
+  const p = plantilla();
+  const s = M.sugerencias(filasTarea(), S.tarea + ' ' + p.n);
+  S.sugE = uniq([...p.energias, ...s.energias]);
+  S.sugK = uniq([...p.controles, ...s.controles, ...(p.energizado ? ['electrico'] : [])]);
+  S.energias = {}; S.sugE.forEach(e => S.energias[e] = true);
+  S.controles = {}; B.CONTROLES.forEach(c => S.controles[c.id] = S.sugK.includes(c.id) ? 'SI' : 'NO');
+}
+
+/* ---------- Paso 3 ---------- */
+const CAMPOS = { fActividad: 'actividad', fEquipo: 'equipo', fLugar: 'lugar', fTurno: 'turno', fPersonas: 'personas', fCoord: 'coord' };
+function pintarP3() {
+  if (!S.ejecutanteSet) { S.ejecutante = perfil.ejecutante; S.supervisor = perfil.supervisor; S.ejecutanteSet = true; }
+  for (const [id, k] of Object.entries(CAMPOS)) document.getElementById(id).value = S[k] ?? '';
+  $('#fEjecutante').value = S.ejecutante || ''; $('#fSupervisor').value = S.supervisor || '';
+  const f = filasTarea();
+  $('#resTarea').innerHTML = S.tarea ? `Trabajo: <b>${esc(S.tarea)}</b>${f.length ? ` · ${f.length} riesgos en la MIPER${f.some(x => x.nivel === 'Foco 1') ? ' (incluye <b>Foco 1</b>)' : ''}` : ''}` : `Tipo de trabajo: <b>${esc(plantilla().n)}</b>`;
+  pintarSino();
+}
+function pintarSino() {
+  $('#snCoord').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === S.coordSN));
+  $('#campoCoord').hidden = S.coordSN !== 'SI';
+}
+$('#snCoord').querySelectorAll('button').forEach(b => b.onclick = () => { S.coordSN = b.dataset.v; if (S.coordSN === 'NO') S.coord = ''; guardar(); pintarSino(); });
+for (const [id, k] of Object.entries(CAMPOS)) document.getElementById(id).addEventListener('input', e => { S[k] = e.target.value; guardar(); actualizarSig(); });
+$('#fEjecutante').addEventListener('input', e => { S.ejecutante = perfil.ejecutante = e.target.value; guardar(); guardarPerfil(); });
+$('#fSupervisor').addEventListener('input', e => { S.supervisor = perfil.supervisor = e.target.value; guardar(); guardarPerfil(); });
+
+/* ---------- Paso 4 ---------- */
+const INFO_E = {
+  ele: ['⚡', 'Motores, tableros, cables, sensores'], hid: ['💧', 'Aceite a presión: centrales, cilindros, flexibles'],
+  neu: ['💨', 'Aire comprimido: válvulas, cilindros de aire'], ter: ['🔥', 'Superficies o fluidos calientes'],
+  pot: ['⬇️', 'Cosas que pueden caer: piezas en altura, troncos, contrapesos'], cin: ['⚙️', 'Partes que giran o se mueven: rodillos, cadenas, sierras']
+};
+const INFO_K = {
+  altura: ['🪜', 'Sobre 1,8 m: escala, andamio, plataforma'], electrico: ['⚡', 'Intervenir algo eléctrico'],
+  confinado: ['🕳️', 'Entrar a estanques, fosos, ductos'], residuos: ['🗑️', 'Quedan restos: aceite, chatarra, tubos'],
+  moviles: ['🚜', 'Pasan cargadores, grúas horquilla, camiones'], izaje: ['🏗️', 'Levantar con tecle o grúa'],
+  excavaciones: ['⛏️', 'Hay que excavar'], drenajes: ['🚿', 'Vaciar aceite, agua o lavar'],
+  caliente: ['🔥', 'Soldar, cortar, esmerilar con chispas'], maquinas: ['🛠️', 'Usar esmeril, taladro, llave de impacto'],
+  caidaObj: ['🪨', 'Pueden caer herramientas o piezas'], emisiones: ['📢', 'Ruido fuerte o polvo']
+};
+function tg(id, nom, info, on, sug) {
+  return `<button class="tg ${on ? 'on' : ''}" data-id="${id}"><span class="ico">${info[0]}</span><span class="tx"><b>${esc(nom)}</b>${sug ? '<span class="sug">MIPER</span>' : ''}<small>${esc(info[1])}</small></span><span class="sw"></span></button>`;
+}
+function pintarP4() {
+  $('#tgEnergias').innerHTML = B.ENERGIAS.map(e => tg(e.id, e.n, INFO_E[e.id], S.energias[e.id], S.sugE.includes(e.id))).join('');
+  const ordK = [...B.CONTROLES].sort((a, b) => (S.sugK.includes(b.id) - S.sugK.includes(a.id)));
+  $('#tgControles').innerHTML = ordK.map(c => tg(c.id, c.n, INFO_K[c.id], S.controles[c.id] === 'SI', S.sugK.includes(c.id))).join('');
+  $('#tgEnergias').querySelectorAll('.tg').forEach(b => b.onclick = () => { S.energias[b.dataset.id] = !S.energias[b.dataset.id]; b.classList.toggle('on'); guardar(); });
+  $('#tgControles').querySelectorAll('.tg').forEach(b => b.onclick = () => { const k = b.dataset.id; S.controles[k] = S.controles[k] === 'SI' ? 'NO' : 'SI'; b.classList.toggle('on'); guardar(); });
+}
+
+/* =========================================================
+   GENERAR PASO A PASO
+   ========================================================= */
+function nivelDe(inc) {
+  if (!inc) return null;
+  const re = new RegExp(inc, 'i');
+  let base = filasTarea(); if (!base.length) return null;
+  const f = base.filter(x => re.test(K(x.incidente)) || re.test(K(x.peligroEst)));
+  if (!f.length) return null;
+  return f.reduce((a, b) => (NIV[b.nivel] || 0) > (NIV[a.nivel] || 0) ? b : a).nivel;
+}
+const paso = (o, origen) => ({ t: o.t, p: o.p, c: o.c, inc: o.inc || '', ob: !!o.ob, tag: o.tag || '', origen, rev: false, nivel: nivelDe(o.inc) });
+function claveGen() { return JSON.stringify([S.tarea, S.plantilla, S.energias, S.controles]); }
+async function prepararPasos() {
+  const k = claveGen();
+  if (S.pasos.length && S.genKey === k) return true;
+  if (S.pasos.length && (S.pasos.some(p => p.rev || p.mod) || S.eliminados.length)) {
+    const ok = await dialogo('Cambiaste las energías o los riesgos. Hay que volver a armar el paso a paso y se pierde lo que ya revisaste. ¿Continuar?', false, 'Sí, volver a armar');
+    if (!ok) return false;
+  }
+  generar(); S.genKey = k; guardar(); return true;
+}
+function generar() {
+  const p = plantilla(), E = S.energias, C = k => S.controles[k] === 'SI';
+  const L = [];
+  B.INICIO.forEach(x => L.push(paso(x, 'Inicio')));
+  if (C('moviles')) B.PREPARACION.moviles.forEach(x => L.push(paso(x, 'Equipos móviles')));
+  if (C('confinado')) B.PREPARACION.confinado.forEach(x => L.push(paso(x, 'Espacio confinado')));
+  if (C('excavaciones')) B.PREPARACION.excavaciones.forEach(x => L.push(paso(x, 'Excavaciones')));
+  if (C('caliente')) B.PREPARACION.caliente.forEach(x => L.push(paso(x, 'Trabajo en caliente')));
+  const aisl = [];
+  if (E.ele && !p.energizado) aisl.push(...B.AISLAMIENTO.ele);
+  ['hid', 'neu', 'cin', 'pot', 'ter'].forEach(e => { if (E[e]) aisl.push(...B.AISLAMIENTO[e]); });
+  aisl.forEach(x => L.push(paso(x, 'Bloqueo de energías')));
+  if (C('altura')) B.PREPARACION.altura.forEach(x => L.push(paso(x, 'Trabajo en altura')));
+  else if (C('caidaObj')) B.PREPARACION.caidaObj.forEach(x => L.push(paso(x, 'Caída de objetos')));
+  if (C('izaje')) B.PREPARACION.izaje.forEach(x => L.push(paso(x, 'Izaje')));
+  p.pasos.forEach(x => L.push(paso(x, 'Trabajo')));
+  if (C('maquinas') && p.id !== 'soldadura') B.DURANTE.maquinas.forEach(x => L.push(paso(x, 'Herramientas')));
+  if (C('emisiones')) B.DURANTE.emisiones.forEach(x => L.push(paso(x, 'Ruido y polvo')));
+  if (C('drenajes')) B.DURANTE.drenajes.forEach(x => L.push(paso(x, 'Derrames')));
+  // Riesgos de la MIPER que no quedaron cubiertos
+  const res = L.map(x => x.inc).filter(Boolean);
+  const pend = {};
+  filasTarea().forEach(f => {
+    const ki = K(f.incidente); if (!ki || res.some(re => new RegExp(re, 'i').test(ki))) return;
+    if (!pend[ki] || (NIV[f.nivel] || 0) > (NIV[pend[ki].nivel] || 0)) pend[ki] = f;
+  });
+  Object.values(pend).sort((a, b) => (NIV[b.nivel] || 0) - (NIV[a.nivel] || 0)).forEach(f => {
+    const ing = f.ingenieria.split(/\n|(?=Guardas|Superficie|Otros:)/).map(s => s.replace(/^(Rediseñar|Guardas fijas y móviles|Superficie de trabajo|Otros)\s*:\s*/i, '').trim()).filter(s => s && !/^n\/?a$/i.test(s)).join('; ');
+    const ctrl = [ing, f.procedimiento, f.epp ? 'EPP: ' + f.epp : ''].filter(Boolean).join('. ');
+    L.push({ t: 'Controlar el riesgo de "' + f.incidente + '" durante el trabajo', p: f.peligro || f.peligroEst, c: ctrl || 'Definir el control con el supervisor',
+      inc: K(f.incidente).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), ob: f.nivel === 'Foco 1', tag: 'miper', origen: 'Riesgo de la MIPER', rev: false, nivel: f.nivel });
+  });
+  L.push(paso(B.CIERRE.protecciones, 'Cierre'));
+  if (aisl.length) L.push(paso(B.CIERRE.desbloqueo, 'Cierre'));
+  if (C('caliente') && !L.some(x => x.tag === 'ronda-fuego')) L.push(paso(B.ACTIVIDADES.find(a => a.id === 'soldadura').pasos[5], 'Trabajo en caliente'));
+  if (C('residuos') || C('drenajes')) L.push(paso(B.CIERRE.residuos, 'Cierre'));
+  L.push(paso(B.CIERRE.entrega, 'Cierre'));
+  const vistos = new Set();
+  S.pasos = L.filter(x => { const k = K(x.t); if (vistos.has(k)) return false; vistos.add(k); return true; });
+  S.eliminados = []; S.editando = -1;
+}
+
+/* ---------- Paso 5 ---------- */
+function ajustar(t) { t.style.height = 'auto'; t.style.height = (t.scrollHeight + 4) + 'px'; }
+function pintarP5() {
+  const el = $('#listaPasos');
+  el.innerHTML = S.pasos.map((x, i) => {
+    const nv = x.nivel ? `<span class="niv n-${esc(x.nivel.split(' ')[0])}">${x.nivel === 'Foco 1' ? '⚠ ' : ''}${esc(x.nivel)}</span>` : '';
+    const ob = x.ob ? '<span class="oblig">Obligatorio</span>' : '';
+    if (S.editando === i) return `
+    <div class="ps" data-i="${i}"><div class="cab"><span class="num">${i + 1}</span><span class="q">Cambiar este paso</span>${ob}</div>
+      <div class="det ed">
+        <label>Qué se hace</label><textarea data-k="t">${esc(x.t)}</textarea>
+        <label>Peligro (qué puede causar un accidente)</label><textarea data-k="p">${esc(x.p)}</textarea>
+        <label>Medidas de control (qué hacemos para evitarlo)</label><textarea data-k="c">${esc(x.c)}</textarea>
+      </div>
+      <div class="acc">
+        <button class="btn sec chico" data-a="up">↑ Subir</button><button class="btn sec chico" data-a="down">↓ Bajar</button>
+        <button class="btn sec chico" data-a="del">🗑 Quitar paso</button>
+        <button class="btn chico" data-a="listo" style="flex-basis:100%">Listo</button>
+      </div></div>`;
+    return `
+    <div class="ps ${x.rev ? 'ok' : ''}" data-i="${i}">
+      <div class="cab"><span class="num">${x.rev ? '✓' : i + 1}</span><span class="q">${esc(x.t) || '<i>(paso sin texto)</i>'}</span>${nv}${ob}</div>
+      <div class="det">
+        <p><span class="et pel">Peligro</span>${esc(x.p)}</p>
+        <p><span class="et med">Control</span>${esc(x.c)}</p>
+      </div>
+      <div class="acc">
+        <button class="btn sec chico" data-a="edit">✏️ Cambiar</button>
+        <button class="btn chico btnRev" data-a="rev">${x.rev ? '✓ Revisado' : '✓ Marcar revisado'}</button>
+      </div>
+    </div>`;
+  }).join('');
+  el.querySelectorAll('.ps').forEach(d => {
+    const i = +d.dataset.i, x = S.pasos[i];
+    d.querySelectorAll('textarea').forEach(t => { ajustar(t); t.oninput = () => { x[t.dataset.k] = t.value; x.mod = true; ajustar(t); guardar(); }; });
+    const on = (a, f) => { const b = d.querySelector(`[data-a=${a}]`); if (b) b.onclick = f; };
+    on('rev', () => { x.rev = !x.rev; guardar(); pintarP5(); });
+    on('edit', () => { S.editando = i; guardar(); pintarP5(); d.scrollIntoView({ block: 'start' }); window.scrollBy(0, -130); });
+    on('listo', () => { S.editando = -1; x.rev = false; guardar(); pintarP5(); });
+    on('up', () => mover(i, -1)); on('down', () => mover(i, 1));
+    on('del', () => eliminar(i));
+  });
+  const r = S.pasos.filter(x => x.rev).length, n = S.pasos.length;
+  $('#barRev').style.width = n ? (r / n * 100) + '%' : '0';
+  $('#txtRev').textContent = `${r} de ${n} pasos revisados`;
+}
+function mover(i, d) { const j = i + d; if (j < 0 || j >= S.pasos.length) return; [S.pasos[i], S.pasos[j]] = [S.pasos[j], S.pasos[i]]; S.editando = j; guardar(); pintarP5(); }
+async function eliminar(i) {
+  const x = S.pasos[i];
+  if (x.ob) {
+    const m = await dialogo('Este paso es OBLIGATORIO.\n¿Por qué no aplica en este trabajo?\n(El motivo queda escrito en el ATS)', true, 'Quitar paso');
+    if (!m || !m.trim()) return;
+    S.eliminados.push({ t: x.t, motivo: m.trim(), tag: x.tag });
+  } else if (!(await dialogo('¿Quitar este paso?', false, 'Quitar'))) return;
+  S.pasos.splice(i, 1); S.editando = -1; guardar(); pintarP5();
+}
+$('#btnAgregar').onclick = () => { S.pasos.push({ t: '', p: '', c: '', origen: 'Agregado', rev: false, mod: true }); S.editando = S.pasos.length - 1; guardar(); pintarP5();
+  const u = $('#listaPasos').lastElementChild; if (u) { u.scrollIntoView(); u.querySelector('textarea').focus(); } };
+
+/* ---------- Paso 6: validación ---------- */
+function validar() {
+  const L = [];   // [tipo, texto, pantalla]
+  const tags = new Set([...S.pasos.map(x => x.tag), ...S.eliminados.map(x => x.tag)]);
+  const C = k => S.controles[k] === 'SI';
+  if (S.pasos.length < 10) L.push(['err', `El paso a paso tiene ${S.pasos.length} pasos; deben ser al menos 10.`, 'p5']);
+  const sinRev = S.pasos.filter(x => !x.rev).length;
+  if (sinRev) L.push(['err', `Faltan ${sinRev} paso(s) por revisar con el equipo.`, 'p5']);
+  const vac = S.pasos.filter(x => !x.t.trim() || !x.p.trim() || !x.c.trim()).length;
+  if (vac) L.push(['err', `${vac} paso(s) tienen algo en blanco (qué se hace, peligro o control).`, 'p5']);
+  const falta = (cond, tag, txt) => { if (cond && ![].concat(tag).every(t => tags.has(t))) L.push(['err', txt, 'p5']); };
+  falta(S.energias.ele && !plantilla().energizado, ['bloqueo-ele', 'verifica-ele'], 'Hay energía eléctrica, pero falta el bloqueo o la verificación de ausencia de tensión.');
+  falta(S.energias.hid, 'bloqueo-hid', 'Hay energía hidráulica, pero falta bloquear y liberar la presión.');
+  falta(S.energias.neu, 'bloqueo-neu', 'Hay energía neumática, pero falta bloquear y purgar el aire.');
+  falta(C('altura'), 'altura', 'Hay trabajo en altura, pero falta el paso del arnés y anclaje.');
+  falta(C('caliente'), ['caliente', 'ronda-fuego'], 'Hay trabajo en caliente, pero falta preparar el área o la ronda de fuego.');
+  falta(C('izaje'), 'izaje', 'Hay izaje, pero falta revisar la carga y los accesorios.');
+  falta(C('moviles'), 'moviles', 'Pasan equipos móviles, pero falta segregar el área.');
+  falta(C('confinado'), 'confinado', 'Hay espacio confinado, pero falta medir la atmósfera.');
+  const foco = filasTarea().filter(f => f.nivel === 'Foco 1');
+  if (foco.length) {
+    const s = M.sugerencias(foco, S.tarea);
+    const fk = s.controles.filter(k => !C(k)).map(k => B.CONTROLES.find(c => c.id === k)?.n).filter(Boolean);
+    if (fk.length) L.push(['adv', 'La MIPER tiene riesgos Foco 1 de: ' + fk.join(', ') + '. Revisen si hay que marcarlos.', 'p4']);
+    else L.push(['ok', `Los riesgos Foco 1 de la MIPER (${foco.length}) están considerados.`]);
+  }
+  const vago = /tener cuidado|con cuidado|estar atento|precauci[oó]n|no distraerse|ojo con/i;
+  const v = S.pasos.map((x, i) => vago.test(x.c) ? i + 1 : 0).filter(Boolean);
+  if (v.length) L.push(['adv', `En el paso ${v.join(', ')} el control dice "tener cuidado" o parecido. Escriban qué se hace exactamente.`, 'p5']);
+  const cons = /^(quemadura|golpe|corte|fractura|lesi[oó]n|muerte|electrocuci[oó]n|contusi[oó]n)s?\.?$/i;
+  const c2 = S.pasos.map((x, i) => cons.test((x.p || '').trim()) ? i + 1 : 0).filter(Boolean);
+  if (c2.length) L.push(['adv', `En el paso ${c2.join(', ')} el peligro dice solo la lesión. Escriban qué la causa.`, 'p5']);
+  if (S.eliminados.length) L.push(['adv', `Se quitaron ${S.eliminados.length} paso(s) obligatorio(s). El motivo queda impreso.`]);
+  if (S.pasos.length >= 10 && !sinRev) L.push(['ok', `${S.pasos.length} pasos revisados por el equipo.`]);
+  return L;
+}
+function pintarP6() {
+  const L = validar(), err = L.filter(x => x[0] === 'err').length;
+  $('#t6').textContent = err ? 'Falta corregir algunas cosas' : '¡Listo para imprimir!';
+  const ic = { err: '❌', adv: '⚠️', ok: '✅' };
+  $('#validacion').innerHTML = L.map(([t, x, p]) => `<li class="${t}"><span class="i">${ic[t]}</span><span class="t">${esc(x)}</span>${p && t !== 'ok' ? `<button class="btn sec chico" data-p="${p}">Corregir</button>` : ''}</li>`).join('');
+  $('#validacion').querySelectorAll('[data-p]').forEach(b => b.onclick = () => ir(b.dataset.p));
+  $('#btnImprimir').disabled = err > 0;
+}
+$('#btnTerminar').onclick = async () => {
+  if (!(await dialogo('¿Terminar? Este ATS se borra de la app (si lo necesitas, imprímelo o guárdalo en PDF antes).', false, 'Terminar'))) return;
+  S = null; store.del('ats_borrador'); ir('pInicio');
+};
+
+/* ---------- Impresión (formato PTS) ---------- */
+function bx(m) { return `<span class="box">${m ? '✕' : ''}</span>`; }
+function documentos() {
+  const docs = M.procedimientos(filasTarea()).filter(d => /\d/.test(d)).slice(0, 8);
+  const deP = uniq(JSON.stringify(plantilla().pasos).match(/(PO 051[^.;"]*|MP-PO[^.;"]*|MANE-\d+[^.;"]*|MP-IO[^.;"]*)/g) || []);
+  const v = new Set();
+  return [...docs, ...deP, B.REF.pts].filter(d => { const k = K(d).replace(/[^a-z0-9]/g, ''); if (v.has(k)) return false; v.add(k); return true; }).slice(0, 10);
+}
+function armarImpresion() {
+  const f = new Date(S.fecha).toLocaleString('es-CL', { dateStyle: 'short', timeStyle: 'short' });
+  const cab = n => `<div class="ph"><div class="t">PTS | PERMISO DE TRABAJO SEGURO</div><div class="fo">Folio N° ________<br>Hoja ${n} de 3</div></div>`;
+  const ctl = B.CONTROLES.map(c => `<td>${esc(c.n)}</td><td style="white-space:nowrap">SI${bx(S.controles[c.id] === 'SI')} NO${bx(S.controles[c.id] !== 'SI')}</td>`);
+  let fc = ''; for (let i = 0; i < ctl.length; i += 3) fc += '<tr>' + ctl.slice(i, i + 3).join('') + '</tr>';
+  const docs = documentos();
+  const coord = S.coordSN === 'SI';
+  const h1 = `<div class="hoja">${cab(1)}
+    <div class="pb"><h3>1.1 Datos de actividad</h3><div class="c"><table class="pt">
+      <tr><td colspan="2"><b>Actividad específica:</b> ${esc(S.tarea || plantilla().n)} <span style="font-size:8.5pt">(${esc(perfil.puesto)} · ${esc(perfil.area)})</span><br>Detalle: ______________________________________________________________</td></tr>
+      <tr><td style="height:22px"><b>Equipo / ubicación técnica:</b></td><td><b>Lugar específico:</b></td></tr>
+      <tr><td style="height:22px"><b>Fecha y hora:</b> ____/____/______ &nbsp; ____:____ (válido 24 h)</td><td><b>Turno:</b> Día${bx(0)} Tarde${bx(0)} Noche${bx(0)} &nbsp; <b>N° personas:</b> ____</td></tr>
+      <tr><td><b>Empresa:</b> Maderas Arauco S.A.</td><td></td></tr>
+      <tr><td style="height:30px"><b>Ejecutante:</b><br>Firma: ____________________</td><td><b>Supervisor solicitante:</b><br>Firma: ____________________</td></tr>
+    </table></div></div>
+    <div class="pb"><h3>1.2 Conocimientos para la actividad</h3><div class="c"><table class="pt">
+      <tr><td>1 ¿Existe un documento que regule la actividad?</td><td>SI${bx(docs.length)} NO${bx(!docs.length)}</td></tr>
+      <tr><td colspan="2" style="font-size:8.5pt">${docs.map(esc).join(' · ')}</td></tr>
+      <tr><td>2 ¿El documento incluye un "Paso a Paso" con medidas de control?</td><td>SI${bx(0)} NO${bx(0)}</td></tr>
+      <tr><td>3 ¿Estamos capacitados en dicho documento?</td><td>SI${bx(0)} NO${bx(0)}</td></tr>
+      <tr><td colspan="2">4 Energías presentes: ${B.ENERGIAS.map(e => bx(S.energias[e.id]) + esc(e.n)).join(' ')}</td></tr>
+      <tr><td>5 ¿Requiere coordinación entre áreas? Áreas: ______________________</td><td>SI${bx(0)} NO${bx(0)}</td></tr>
+    </table></div></div>
+    <div class="pb"><h3>1.3 Revisión previo a la ejecución (responder en terreno)</h3><div class="c"><table class="pt">
+      <tr><td>1 ¿Nos encontramos en condiciones físicas y psicológicas para realizar la actividad?</td><td>SI${bx(0)} NO${bx(0)}</td></tr>
+      <tr><td>2 ¿Las condiciones del entorno son seguras (iluminación, terreno, orden y aseo, barandas, clima, trabajos en el entorno)?</td><td>SI${bx(0)} NO${bx(0)}</td></tr>
+      <tr><td>3 ¿Contamos con todos los EPP específicos y necesarios?</td><td>SI${bx(0)} NO${bx(0)}</td></tr>
+      <tr><td>4 ¿Equipos/herramientas apropiados, en buen estado y con inspección al día?</td><td>SI${bx(0)} NO${bx(0)}</td></tr>
+      <tr><td colspan="2" style="font-size:8.5pt">Un "NO" significa NO INICIAR la tarea y dar aviso a la supervisión.</td></tr>
+    </table></div></div>
+    <div class="pb"><h3>1.4 Controles evaluados para la actividad</h3><div class="c"><table class="pt">${fc}</table></div></div>
+    <div class="pie2">Generado con la app Guía ATS. La Etapa 2 (autorización) y el término del trabajo se completan en el PTS oficial.</div></div>`;
+  const filas = S.pasos.map((x, i) => `<tr><td style="width:4%;text-align:center"><b>${i + 1}</b></td><td style="width:30%">${esc(x.t)}</td><td style="width:28%">${esc(x.p)}${x.nivel ? `<br><i style="font-size:8pt">MIPER: ${esc(x.nivel)}</i>` : ''}</td><td>${esc(x.c)}</td></tr>`).join('');
+  const elim = S.eliminados.length ? `<div class="pb"><h3>Pasos obligatorios no aplicados y motivo</h3><div class="c"><table class="pt">${S.eliminados.map(e => `<tr><td>${esc(e.t)}</td><td>${esc(e.motivo)}</td></tr>`).join('')}</table></div></div>` : '';
+  const h2 = `<div class="hoja">${cab(2)}
+    <div class="pb"><h3 class="naranjo" style="background:#EA7600">Etapa 3: PASO A PASO Análisis de Riesgos y Medidas de Control</h3>
+    <div class="c" style="font-size:8.5pt">Actividad: <b>${esc(S.tarea || plantilla().n)}</b> · Equipo: ______________________</div>
+    <table class="pt"><thead><tr><th></th><th style="background:#696158;color:#fff">Secuencia del Trabajo</th><th style="background:#BFB800;color:#fff">Peligro</th><th style="background:#5bb5a2;color:#fff">Medidas de control</th></tr></thead><tbody>${filas}</tbody></table></div>
+    ${elim}
+    <div class="pie2">Todas las medidas de control declaradas son obligatorias para todos los participantes. Si cambian las condiciones, equipos, herramientas, entorno, el plan o los integrantes, se debe confeccionar un nuevo PTS.</div></div>`;
+  const firmas = Array.from({ length: 8 }, () => '<tr><td style="height:24px"></td><td></td><td></td></tr>').join('');
+  const h3 = `<div class="hoja">${cab(3)}
+    <div class="pb"><h3>Verificador de los controles</h3><div class="c"><table class="pt"><tr><td style="height:26px">Nombre (supervisor o trabajador con mayor experiencia):</td><td>Cargo:</td><td>Firma:</td></tr></table></div></div>
+    <div class="pb"><h3>Nombre trabajadores ejecutantes</h3><div class="c"><table class="pt"><tr><th>Nombre</th><th>RUT / Cargo</th><th>Firma</th></tr>${firmas}</table></div></div>
+    <div class="pie2">Todas las medidas de control declaradas y establecidas en este Permiso de Trabajo son de carácter obligatorio. Su incumplimiento será considerado Falta Grave.</div></div>`;
+  $('#impresion').innerHTML = h1 + h2 + h3;
+}
+$('#btnImprimir').onclick = () => {
+  if (validar().some(x => x[0] === 'err')) return;
+  armarImpresion();
+  try { window.print(); } catch (e) { avisar('Este visor no permite imprimir. Abre la app instalada para imprimir o guardar en PDF.'); }
+};
+
+/* =========================================================
+   MODO SUPERVISOR
+   ========================================================= */
+let cargadas = [];   // matrices leídas del Excel en esta sesión
+const AREAS = ['LOG', 'Aserradero', 'Remanufactura', 'Seco y Cepillado', 'Todas las áreas', 'Otra'];
+function pintarSuper() {
+  $('#tablaMat').innerHTML = cargadas.length ? '<tr><th>Matriz</th><th>Filas</th><th>Área</th></tr>' + cargadas.map((m, i) =>
+    `<tr><td>${esc(m.nombre)}</td><td>${m.filas.length}</td><td><select data-i="${i}">${AREAS.map(a => `<option ${a === m.area ? 'selected' : ''}>${a}</option>`).join('')}</select></td></tr>`).join('') : '';
+  $('#tablaMat').querySelectorAll('select').forEach(s => s.onchange = () => cargadas[+s.dataset.i].area = s.value);
+  $('#infoEquipo').textContent = DATA ? `Este equipo tiene ${DATA.matrices.length} matrices (actualizadas al ${new Date(DATA.creado).toLocaleDateString('es-CL')}).` : 'Este equipo no tiene MIPER cargadas.';
+}
+$('#btnCargar').onclick = () => $('#archivos').click();
+$('#archivos').onchange = async e => {
+  const files = [...e.target.files]; if (!files.length) return;
+  $('#estadoCarga').textContent = 'Leyendo ' + files.length + ' archivo(s)…'; const errores = [];
+  for (const f of files) {
+    try {
+      const nombre = f.name.replace(/\.xls[xm]?$/i, '');
+      const r = M.leerLibro(XLSX, XLSX.read(await f.arrayBuffer(), { type: 'array' }), nombre);
+      const i = cargadas.findIndex(m => m.nombre === nombre);
+      const m = { nombre, area: D.adivinarArea(nombre), filas: r.filas };
+      if (i >= 0) cargadas[i] = m; else cargadas.push(m);
+    } catch (err) { errores.push(f.name + ': ' + err.message); }
+  }
+  $('#estadoCarga').textContent = errores.length ? '⚠ ' + errores.join(' · ') : `✔ ${cargadas.length} matrices listas. Revisa el área de cada una.`;
+  e.target.value = ''; pintarSuper();
+};
+function descargar(nombre, texto) {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([texto], { type: 'application/json' }));
+  a.download = nombre; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+$('#btnGenerarDatos').onclick = () => {
+  const msg = $('#msgSuper');
+  if (!cargadas.length) { msg.textContent = 'Primero carga las MIPER.'; return; }
+  const paquete = D.compactar(cargadas);
+  descargar('datos.json', JSON.stringify(paquete));
+  guardarPaquete(paquete);
+  msg.textContent = '✔ Se descargó datos.json. Súbelo a GitHub. Este equipo ya quedó con las MIPER nuevas.'; pintarSuper();
+};
+$('#btnUsarAqui').onclick = () => {
+  if (!cargadas.length) { $('#msgSuper').textContent = 'Primero carga las MIPER.'; return; }
+  guardarPaquete(D.compactar(cargadas)); $('#msgSuper').textContent = '✔ Este equipo ya usa estas MIPER.'; pintarSuper();
+};
+$('#btnOlvidar').onclick = async () => {
+  $('#msgSuper').textContent = 'Descargando…';
+  $('#msgSuper').textContent = (await descargarMiper(true)) ? '✔ MIPER descargadas de nuevo.' : '❌ No se pudo descargar. Revisa la conexión.';
+  pintarSuper();
+};
+
+/* =========================================================
+   ARRANQUE
+   ========================================================= */
+cargarDatosLocales();
+ir('pInicio');
+descargarMiper(false).then(() => { if ($('#pInicio').classList.contains('act')) pintarInicio(); });
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>
